@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: key-broker
+  labels:
+    app: key-broker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: key-broker
+  template:
+    metadata:
+      labels:
+        app: key-broker
+    spec:
+      containers:
+        - name: broker
+          # pin by digest for any real deployment (see docs/evidence/ for the digests used in live validation)
+          image: key-broker:latest
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 256Mi}
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+            seccompProfile: {type: RuntimeDefault}
+          env:
+            - name: BROKER_LISTEN
+              value: "0.0.0.0:8080"
+            - name: BROKER_PATH_MODE
+              value: gateway
+            # MaaS gateway URL below is lab-specific; parameterize for your own upstream.
+            - name: BROKER_UPSTREAM_URL
+              value: https://maas-default-gateway-data-science-gateway-class.openshift-ingress.svc.cluster.local
+            # Lab-specific: the source Secret name comes from the lab's MaaS credential.
+            # Point this at your own upstream credential Secret.
+            - name: BROKER_UPSTREAM_KEY
+              valueFrom:
+                secretKeyRef: {name: maas-api-key, key: MAAS_API_KEY}
+            - name: SSL_CERT_FILE
+              value: /etc/praxis-ca/service-ca.crt
+          envFrom:
+            - secretRef: {name: key-broker-signing}
+          volumeMounts:
+            - name: service-ca
+              mountPath: /etc/praxis-ca
+              readOnly: true
+      volumes:
+        - name: service-ca
+          configMap: {name: openshift-service-ca.crt}
