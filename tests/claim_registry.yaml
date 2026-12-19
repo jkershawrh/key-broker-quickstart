@@ -32,6 +32,13 @@ claims:
     state: verified
 
   - claim: >
+      The full lifecycle (mint, use, scope-refusal, mid-life revoke,
+      TTL expiry, rotation with no client event, per-key attribution)
+      holds live against the real MaaS gateway.
+    evidence: docs/evidence/2026-12-19-live-lifecycle.md
+    state: verified
+
+  - claim: >
       The admin surface (mint, rotate) is authenticated.
     evidence: null
     state: unverified
