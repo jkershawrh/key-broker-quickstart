@@ -1,0 +1,12 @@
+# Policy: recommended blast radii and the scope catalog. TTLs are minted
+# per key; these are the defaults worth defending.
+
+recommended_ttl:
+  inference: 3600       # an agent's working session
+  batch: 7200           # a job's runtime, no longer
+  exploratory: 900      # a human at a terminal: fifteen minutes
+
+scope_catalog:
+  - models:invoke
+  - telemetry:read
+  - evidence:submit

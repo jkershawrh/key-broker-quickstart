@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Key Broker
+  version: 1.0.0
+  description: >
+    API keys with a lifecycle, backed by one secret nobody holds. Callers
+    hold short-lived, scoped, revocable broker keys; the real upstream
+    credential lives only inside the broker, where rotation is a single
+    change no client notices.
+paths:
+  /api/v1/keys:
+    post:
+      summary: Mint a broker key (the caller's API key from now on)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agent_id, scopes, ttl_seconds]
+              properties:
+                agent_id: {type: string}
+                scopes: {type: array, items: {type: string}}
+                ttl_seconds:
+                  type: integer
+                  description: The blast radius. Mint short.
+      responses:
+        "201":
+          description: The token (shown once) and its payload.
+        "400":
+          description: Missing fields or no signing key.
+  /v1/chat/completions:
+    post:
+      summary: Call the upstream through the broker
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          schema: {type: string}
+          description: "Bearer <broker key>"
+      responses:
+        "200":
+          description: The upstream's response; the real credential was injected at the seam.
+        "401":
+          description: >
+            Refused with the reason: missing broker key, malformed, unknown
+            key, bad signature, expired, revoked, or scope.
+        "502":
+          description: Upstream failure.
+        "503":
+          description: BROKER_UPSTREAM_URL not configured.
+  /api/v1/revoke:
+    post:
+      summary: Revoke a broker key mid-life (beats expiry)
+      responses:
+        "200":
+          description: Revoked.
+        "404":
+          description: Unknown key id.
+  /api/v1/rotate:
+    post:
+      summary: Rotate the upstream credential (no client-side event)
+      description: >
+        Trust boundary: gate this endpoint at your ingress. The response
+        carries fingerprints, never keys.
+      responses:
+        "200":
+          description: Rotated; old fingerprint returned for the audit trail.
+  /api/v1/usage:
+    get:
+      summary: Per-key usage attribution (the thing the upstream never gave you)
+      responses:
+        "200":
+          description: Requests, last-use, scopes, and lifecycle state per broker key.
+  /api/v1/journal:
+    get:
+      summary: Mint/use/revoke/rotate journal (never contains credentials)
+      responses:
+        "200":
+          description: The audit trail.
+  /healthz:
+    get:
+      summary: Liveness and key counts
+      responses:
+        "200":
+          description: OK

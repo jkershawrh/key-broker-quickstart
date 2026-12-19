@@ -1,0 +1,40 @@
+stages:
+  - stage: stage_0_contracts
+    description: The OpenAPI contract is loadable, declares the 401 reason taxonomy, and marks mint/rotate as the trust boundary
+    evidence:
+      - tests/contracts/test_openapi_compliance.py
+    state: green
+
+  - stage: stage_2_unit
+    description: >
+      The lifecycle rules, each named for a measured key failure: minted
+      TTL enforced, per-key records from birth, scoped not shared, instant
+      revocation, rotation with zero client events, injection at the seam
+      only, tamper detection, per-key attribution.
+    evidence:
+      - tests/unit/test_broker.py
+    state: green
+
+  - stage: stage_3_integration
+    description: >
+      The full lifecycle over HTTP: mint, call (upstream sees the real
+      key), rotate mid-flight (same broker key works), revoke mid-life,
+      per-key usage attribution, no-key refusal.
+    evidence:
+      - tests/integration/test_lifecycle.py
+    state: green
+
+  - stage: stage_5_publication
+    description: README documents the env contract, states limits, and carries no credentials
+    evidence:
+      - tests/publication/test_readme.py
+    state: green
+
+  - stage: stage_4_benchmarks
+    description: >
+      Empty until a baseline exists: the broker's added latency on the hot
+      path (verify + inject + forward) is the metric that matters before
+      any production claim.
+    evidence:
+      - tests/benchmark_rubric.yaml
+    state: red

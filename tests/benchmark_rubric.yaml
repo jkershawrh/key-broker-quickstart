@@ -1,0 +1,11 @@
+# Benchmark rubric — performance must be measured, never asserted.
+#
+# Empty until a baseline exists; a claim of "negligible overhead" is not
+# permitted without these rows filled.
+
+benchmark: key-broker-quickstart-baseline
+baseline: null  # date, environment, and method when recorded
+metrics: []
+policy: >
+  Record the metric this quickstart exists to improve, against a recorded
+  baseline, before publishing any performance claim.

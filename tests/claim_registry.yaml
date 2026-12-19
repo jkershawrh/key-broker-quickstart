@@ -1,0 +1,49 @@
+# Claim registry — public claims this repo may make, and their evidence.
+
+claims:
+  - claim: >
+      Broker keys carry a minted TTL enforced at verify time; the expiry
+      failure mode of an unrecorded expiresAt cannot occur.
+    evidence: tests/unit/test_broker.py
+    state: verified
+
+  - claim: >
+      Revocation is instant, mid-life, and journaled — it beats both the TTL
+      and the upstream's 90-day lifecycle.
+    evidence: tests/unit/test_broker.py
+    state: verified
+
+  - claim: >
+      Upstream rotation touches no client: after rotate, the same broker key
+      works and the upstream sees the new credential.
+    evidence: tests/integration/test_lifecycle.py
+    state: verified
+
+  - claim: >
+      The real credential is injected only at the seam, never returned or
+      journaled; the journal records fingerprints and key ids, never keys.
+    evidence: tests/unit/test_broker.py
+    state: verified
+
+  - claim: >
+      Usage is attributed per broker key — the per-key accounting the
+      upstream's per-subscription quota never provided.
+    evidence: tests/integration/test_lifecycle.py
+    state: verified
+
+  - claim: >
+      The admin surface (mint, rotate) is authenticated.
+    evidence: null
+    state: unverified
+    note: >
+      False, and stated: the quickstart does not build admin auth — the
+      README and the contract mark mint/rotate as the trust boundary to
+      gate at your ingress. Do not deploy the admin surface unexposed.
+
+  - claim: >
+      Broker keys resist minting by an attacker without the signing key.
+    evidence: null
+    state: unverified
+    note: >
+      Same symmetric-HMAC limit as the agent-passport quickstart: key
+      holders can mint. Stated in the README.
