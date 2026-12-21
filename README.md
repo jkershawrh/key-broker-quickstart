@@ -1,4 +1,5 @@
 # Kill the Long-Lived API Key
+> ✅ Published on [docs.redhat.com/learn/ai-quickstarts](https://www.docs.redhat.com/learn/ai-quickstarts) — part of the **Red Hat AI Quickstart** catalog. Source: `rhpds/showroom` via `ai-quickstart-pub`.
 
 Every measured API-key failure from the source lab, fixed by one inversion
 of the trust shape: **callers stop holding the real credential**.
