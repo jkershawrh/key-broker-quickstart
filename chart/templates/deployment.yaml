@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "broker.fullname" . }}
+  labels:
+    app.kubernetes.io/name: {{ include "broker.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ include "broker.fullname" . }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ include "broker.fullname" . }}
+    spec:
+      containers:
+        - name: broker
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+          env:
+            - name: BROKER_CONFIG
+              value: /etc/key-broker/policy.yaml
+            - name: BROKER_UPSTREAM_URL
+              value: {{ .Values.upstream.endpoint | quote }}
+            - name: BROKER_PATH_MODE
+              value: {{ .Values.broker.pathMode | quote }}
+            {{- if .Values.upstream.secretName }}
+            - name: BROKER_UPSTREAM_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.upstream.secretName }}
+                  key: {{ .Values.upstream.key }}
+            {{- end }}
+            {{- if .Values.broker.signingKey.secretName }}
+            - name: BROKER_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.broker.signingKey.secretName }}
+                  key: {{ .Values.broker.signingKey.key }}
+            {{- end }}
+          volumeMounts:
+            - name: policy
+              mountPath: /etc/key-broker/policy.yaml
+              subPath: policy.yaml
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+      volumes:
+        - name: policy
+          configMap:
+            name: {{ include "broker.fullname" . }}-policy
+            items:
+              - key: policy.yaml
+                path: policy.yaml

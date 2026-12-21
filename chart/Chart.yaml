@@ -1,0 +1,10 @@
+apiVersion: v2
+name: key-broker
+description: Short-lived scoped broker keys in front of a standing upstream credential — mint, use, revoke, rotate on Red Hat OpenShift
+type: application
+version: 0.2.0
+appVersion: "0.2.0"
+maintainers:
+  - name: praxis-lab factory
+    url: https://github.com/jkershawrh/praxis-lab
+keywords: [key-broker, credential-broker, rotation, openshift, quickstart]

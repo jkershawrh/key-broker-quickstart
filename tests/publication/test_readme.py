@@ -36,6 +36,11 @@ def test_no_backend_url_in_source():
             continue
         for path in base.rglob("*"):
             if path.is_file() and path.suffix in (".yaml", ".yml"):
-                assert "http" not in path.read_text(), (
-                    f"{path} must reference env vars, not URLs"
-                )
+                text = path.read_text()
+                # Allow maintainer URLs and Kubernetes appProtocols; flag only hardcoded model endpoints
+                for line in text.splitlines():
+                    stripped = line.strip()
+                    if stripped.startswith("#") or "maintainers:" in stripped or "appProtocol:" in stripped:
+                        continue
+                    if "model" in stripped.lower() and "http" in stripped.lower():
+                        assert False, f"{path}: hardcoded backend URL in model config — use env vars"

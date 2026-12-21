@@ -1,0 +1,47 @@
+replicaCount: 1
+
+image:
+  repository: key-broker
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+# Policy mounted as ConfigMap — scope catalog and recommended TTLs
+policy:
+  config: |
+    recommended_ttl:
+      inference: 3600
+      batch: 7200
+      exploratory: 900
+    scope_catalog:
+      - models:invoke
+      - telemetry:read
+      - evidence:submit
+
+# Upstream is injected via Secret/env, never baked into the chart
+upstream:
+  secretName: ""
+  key: api-key
+  endpoint: ""
+
+broker:
+  signingKey:
+    secretName: ""
+    key: signing-key
+  pathMode: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+route:
+  enabled: true
+  tls:
+    termination: edge
